@@ -98,6 +98,46 @@ example : ∃ f : RelationalFrame.of dead ⟶ .of loop, Function.Bijective f.toF
   ⟨⟨fun w => w, fun h => h.elim⟩, Function.bijective_id, fun ⟨g, _, _⟩ =>
     g.forth (w := ()) (v := ()) trivial⟩
 
+/-! The functor `forgetBack` keeps the arrows between worlds, with their direction, and the map. In
+the image there are more morphisms: the constant map from the dead end to the first world of `step`
+preserves accessibility and is no bounded morphism. -/
+
+example : (forgetBack.obj (.of step)).frame.access false true ∧
+    ¬ (forgetBack.obj (.of step)).frame.access true false ∧
+    (forgetBack.map (KripkeFrame.ofHom intoStep)).toFun () = true :=
+  ⟨⟨rfl, rfl⟩, fun h => Bool.noConfusion h.1, rfl⟩
+
+example : ∃ g : forgetBack.obj (.of dead) ⟶ forgetBack.obj (.of step),
+    g.toFun () = false ∧ ∀ f : KripkeFrame.of dead ⟶ .of step, forgetBack.map f ≠ g := by
+  refine ⟨⟨fun _ => false, fun h => h.elim⟩, rfl, fun f hf => ?_⟩
+  have h : (f : BoundedMorphism dead step).toFun () = false :=
+    congrFun (congrArg RelationalFrame.Hom.toFun hf) ()
+  obtain ⟨_, h, _⟩ := BoundedMorphism.back (F := dead) (G := step) f (w := ()) (v' := true)
+    ⟨h, rfl⟩
+  exact h
+
+/-! The inclusion of a generated subframe, and the inverse of a bijective bounded morphism. -/
+
+theorem isGenerated_true : IsGenerated step {true} := by
+  rintro w v rfl ⟨h, -⟩
+  exact Bool.noConfusion h
+
+example : isGenerated_true.inclusion.toFun ⟨true, rfl⟩ = true ∧ ¬ IsGenerated step {false} :=
+  ⟨rfl, fun h => Bool.noConfusion (h (w := false) (v := true) rfl ⟨rfl, rfl⟩)⟩
+
+/-- The numbers modulo 3 in a circle. -/
+def circle : Frame (Fin 3) := ⟨fun n m => m = n + 1⟩
+
+/-- The map that moves every number one step on. -/
+def turn : BoundedMorphism circle circle where
+  toFun n := n + 1
+  forth h := congrArg (· + 1) h
+  back {n _} h := ⟨n + 1, rfl, Eq.symm h⟩
+
+/-- Its inverse moves one step back. -/
+example (h : Function.Bijective turn) : (turn.inverse h) 0 = 2 :=
+  h.1 ((Equiv.ofBijective_apply_symm_apply turn h 0).trans (by decide))
+
 /-! `diaSet` is not trivial, and need not preserve intersections. -/
 
 /-- One world that sees both truth values. -/
@@ -126,6 +166,18 @@ not. -/
 
 example : powerAlgebra.{0}.Full ∧ ¬ complexAlgebra.{0}.Full :=
   ⟨inferInstance, complexAlgebra_not_full⟩
+
+/-! The two functors to algebras send a frame to the same operator on the same sets, and the
+isomorphism between them moves no set. -/
+
+example (X : KripkeFrame.{0}) (A : Set X.World) :
+    (powerAlgebraForget.hom.app (op X)).toBoundedLatticeHom A = A ∧
+      (forgetComplete.obj (setCompleteAlgebra X)).dia A = {w | ∃ v ∈ A, X.frame.access w v} :=
+  ⟨rfl, Set.ext fun _ => exists_congr fun _ => and_comm⟩
+
+/-- So the functor that forgets completeness is the one that is not full. -/
+example : ¬ forgetComplete.{0}.Full := fun _ =>
+  complexAlgebra_not_full (Functor.Full.of_iso powerAlgebraForget)
 
 /-! The class of Mathlib that is used for the algebras of the duality consists of the complete
 Boolean algebras that are atomic. -/

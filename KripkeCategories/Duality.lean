@@ -73,6 +73,7 @@ structure Hom (A B : CompleteModalAlg.{u}) extends CompleteLatticeHom A B where
   /-- The map commutes with `◇`. -/
   map_dia : ∀ a, toFun (A.dia a) = B.dia (toFun a)
 
+/-- Homomorphisms of complete modal algebras are equal if they agree at every element. -/
 @[ext]
 theorem Hom.ext {A B : CompleteModalAlg.{u}} {f g : Hom A B}
     (h : ∀ a, f.toCompleteLatticeHom a = g.toCompleteLatticeHom a) : f = g := by

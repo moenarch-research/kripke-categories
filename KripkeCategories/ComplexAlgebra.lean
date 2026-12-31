@@ -79,6 +79,7 @@ structure Hom (A B : ModalAlg.{u}) extends BoundedLatticeHom A B where
   /-- The map commutes with `◇`. -/
   map_dia : ∀ a, toFun (A.dia a) = B.dia (toFun a)
 
+/-- Homomorphisms of modal algebras are equal if they agree at every element. -/
 @[ext]
 theorem Hom.ext {A B : ModalAlg.{u}} {f g : Hom A B}
     (h : ∀ a, f.toBoundedLatticeHom a = g.toBoundedLatticeHom a) : f = g := by
@@ -126,6 +127,7 @@ variable {World World' : Type u}
 /-- The worlds that see a world in `A`. -/
 def diaSet (F : Frame World) (A : Set World) : Set World := {w | ∃ v, F.access w v ∧ v ∈ A}
 
+/-- A world belongs to `diaSet F A` if and only if it sees a member of `A`. -/
 theorem mem_diaSet {F : Frame World} {A : Set World} {w : World} :
     w ∈ diaSet F A ↔ ∃ v, F.access w v ∧ v ∈ A := Iff.rfl
 

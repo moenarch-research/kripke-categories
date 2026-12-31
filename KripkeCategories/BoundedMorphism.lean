@@ -69,6 +69,7 @@ instance : FunLike (BoundedMorphism F G) World World' where
     cases g
     congr
 
+/-- Bounded morphisms are equal if they agree at every world. -/
 @[ext]
 theorem ext {f g : BoundedMorphism F G} (h : ∀ w, f w = g w) : f = g := DFunLike.ext f g h
 
@@ -191,6 +192,7 @@ theorem valid_subframe {S : Set World} (hS : IsGenerated F S) {φ : Formula Atom
 def generatedBy (F : Frame World) (w : World) : Set World :=
   {v | Relation.ReflTransGen F.access w v}
 
+/-- The worlds that are reachable from `w` form a generated subframe. -/
 theorem isGenerated_generatedBy (w : World) : IsGenerated F (generatedBy F w) :=
   fun _ _ h hv => h.tail hv
 
@@ -224,6 +226,8 @@ def disjointUnion (F : ∀ i, Frame (W i)) : Frame (Σ i, W i) := ⟨DisjointAcc
 
 variable {F : ∀ i, Frame (W i)}
 
+/-- In a disjoint union a world sees exactly the copies of the worlds that it sees in its own frame.
+-/
 theorem disjointUnion_access_iff {i : ι} {w : W i} {x : Σ i, W i} :
     (disjointUnion F).access ⟨i, w⟩ x ↔ ∃ v, (F i).access w v ∧ ⟨i, v⟩ = x :=
   ⟨fun h => by cases h with | intro h => exact ⟨_, h, rfl⟩, fun ⟨_, h, hx⟩ => hx ▸ .intro h⟩

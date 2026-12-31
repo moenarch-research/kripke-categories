@@ -4,6 +4,8 @@
 
 The category of Kripke frames and bounded morphisms, and its duality with complete atomic Boolean algebras with an operator that preserves all joins, in Lean 4 on top of Mathlib and [modal-logic](https://github.com/moenarch-research/modal-logic).
 
+**[Tour with examples](https://moenarch-research.github.io/kripke-categories/)** · [all definitions and theorems](https://moenarch-research.github.io/kripke-categories/reference/)
+
 ## Contents
 
 | Module | What it covers |
@@ -44,6 +46,14 @@ Missing are:
 * limits of frames, coequalizers, and a description of the epimorphisms and monomorphisms.
 
 There is one operator. Operators with several arguments, and frames with several relations, are not covered.
+
+## Related work
+
+* [formal-papers-2026](https://github.com/google-deepmind/formal-papers-2026) contains *Relational Dualities and Bisimulation* (arXiv 2605.06533). It proves Thomason duality too, and goes further on the side of the maps: a weak duality for maps that only preserve arrows, and a duality for bisimulations.
+* The library [formal-papers](https://github.com/google-deepmind/formal-papers) of the same project has bounded morphisms, generated subframes and disjoint unions without categories, and what is missing here: ultrafilter extensions, the representation theorem of Jónsson and Tarski, and the Goldblatt–Thomason theorem.
+* [linglib](https://github.com/linglib-community/linglib) characterizes bounded morphisms by the fact that they commute with necessity, and treats bisimulations.
+
+This library connects the constructions with Mathlib’s categories: disjoint unions as coproducts, isomorphisms as bijective bounded morphisms, and the failure of a duality for algebra maps that preserve only finite joins.
 
 ## Checks
 
